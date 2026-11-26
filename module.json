@@ -1,0 +1,22 @@
+{
+  "id": "delta-green",
+  "title": "Delta Green",
+  "version": "1.0.0",
+  "description": "An unofficial fan-made Delta Green agent documentation sheet (DD 315). Not affiliated with Arc Dream Publishing or the Delta Green Partnership.",
+  "authors": ["sheet-delta-green contributors"],
+  "esmodule": "dist/index.js",
+  "styles": ["dist/index.css"],
+  "license": "MIT",
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "lang/de.json"
+    }
+  ]
+}

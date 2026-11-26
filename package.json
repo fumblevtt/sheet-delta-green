@@ -1,0 +1,30 @@
+{
+  "name": "sheet-delta-green",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Delta Green character sheet module for fumblevtt",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/index.tsx --outdir dist --format esm --minify --external react --external react/jsx-runtime --external react/jsx-dev-runtime",
+    "dev": "bun run build --watch",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "lint": "bun lint --max-warnings 0",
+    "test": "bun test",
+    "typecheck": "tsc -b tsconfig.json --checkers 4"
+  },
+  "dependencies": {
+    "@fumblevtt/sdk": "link:@fumblevtt/sdk",
+    "@sinclair/typebox": "^0.34.52"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.0.0",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "packageManager": "bun@1.4.4"
+}

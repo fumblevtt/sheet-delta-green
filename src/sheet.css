@@ -1,0 +1,806 @@
+@import './fonts.css';
+
+/* Everything is scoped to .dg-sheet / .dg-chat, the host page stays untouched. */
+.dg-sheet,
+.dg-chat,
+.dg-dialog {
+  --dg-ink: #161616;
+  --dg-paper: #fff;
+  --dg-green: #1f6f43;
+  --dg-red: #a4161a;
+  --dg-line: 1px solid var(--dg-ink);
+  --dg-thick: 1.5px solid var(--dg-ink);
+  --dg-entry: 'Special Elite', 'Courier New', monospace;
+  color: var(--dg-ink);
+  font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+}
+
+/* The host sets data-theme on <html>. */
+:root[data-theme='dark'] :is(.dg-sheet, .dg-chat, .dg-dialog) {
+  --dg-ink: #e6e3dc;
+  --dg-paper: #262626;
+  --dg-green: #6fcf97;
+  --dg-red: #ff7b7b;
+}
+
+.dg-sheet {
+  display: grid;
+  gap: 24px;
+  padding: 4px;
+  font-size: 14px;
+}
+
+.dg-sheet *,
+.dg-sheet *::before,
+.dg-sheet *::after {
+  box-sizing: border-box;
+}
+
+.dg-page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 1000px;
+  max-width: 1170px;
+  margin-inline: auto;
+  padding: 28px 32px 20px;
+  background: var(--dg-paper);
+  box-shadow: 0 1px 8px rgb(0 0 0 / 20%);
+}
+
+.dg-page--restricted::before {
+  position: absolute;
+  z-index: -1;
+  top: 42%;
+  left: 50%;
+  color: var(--dg-ink);
+  content: 'RESTRICTED';
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size: 140px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  opacity: 0.06;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.dg-title {
+  border: var(--dg-thick);
+  background: var(--dg-ink);
+  color: var(--dg-paper);
+  text-align: center;
+}
+
+.dg-title h1 {
+  margin: 0;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.dg-block {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  margin-top: 4px;
+  border: var(--dg-thick);
+}
+
+.dg-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dg-ink);
+  color: var(--dg-paper);
+}
+
+.dg-side span {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+  max-height: 100%;
+}
+
+.dg-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.dg-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dg-grow {
+  flex: 1;
+}
+
+.dg-tall {
+  min-height: 150px;
+}
+
+.dg-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 6px 2px;
+  border: 0;
+  border-bottom: var(--dg-line);
+}
+
+.dg-stack > .dg-field:last-child,
+.dg-stack > .dg-note:last-child {
+  border-bottom: 0;
+}
+
+.dg-caption,
+.dg-table th {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Labels stay on one line; the full text is in their title. */
+.dg-caption,
+.dg-table th,
+.dg-side span,
+.dg-skill__header,
+.dg-test {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dg-number {
+  margin-right: 1.5em;
+}
+
+.dg-sheet input:not([type='checkbox']),
+.dg-sheet textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dg-ink);
+  font-family: var(--dg-entry);
+  font-size: 16px;
+  -webkit-text-fill-color: var(--dg-ink);
+}
+
+.dg-sheet input:not([type='checkbox']) {
+  height: auto;
+  min-height: 1.75em;
+  align-self: stretch;
+}
+
+.dg-sheet textarea {
+  flex: 1;
+  min-height: 48px;
+  resize: vertical;
+}
+
+.dg-sheet input[type='number'] {
+  text-align: center;
+  appearance: textfield;
+}
+
+.dg-sheet input[type='number']::-webkit-inner-spin-button,
+.dg-sheet input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.dg-sheet input:focus-visible,
+.dg-sheet textarea:focus-visible,
+.dg-sheet button:focus-visible {
+  outline: 2px solid var(--dg-green);
+  outline-offset: -2px;
+}
+
+.dg-sheet :disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.dg-box {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  margin: 0 3px;
+  border: 1.5px solid var(--dg-ink);
+  border-radius: 0;
+  background: var(--dg-paper);
+  appearance: none;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.dg-box:checked::before {
+  color: var(--dg-ink);
+  content: '✕';
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dg-personal {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.dg-personal > .dg-field {
+  min-height: 40px;
+  border-right: var(--dg-line);
+}
+
+.dg-personal__name,
+.dg-personal__employer {
+  grid-column: 1 / 8;
+}
+
+.dg-personal__profession,
+.dg-personal__nationality {
+  grid-column: 8 / 13;
+  border-right: 0 !important;
+}
+
+.dg-personal__sex {
+  grid-column: 1 / 4;
+  border-bottom: 0 !important;
+}
+
+.dg-personal__age {
+  grid-column: 4 / 6;
+  border-bottom: 0 !important;
+}
+
+.dg-personal__education {
+  grid-column: 6 / 13;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+}
+
+.dg-sex {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dg-sex > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dg-sex input[type='text'] {
+  width: 60px;
+  border-bottom: var(--dg-line);
+}
+
+.dg-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.dg-table th,
+.dg-table td {
+  height: 26px;
+  padding: 0 4px;
+  border: var(--dg-line);
+  text-align: center;
+}
+
+.dg-table tr > :first-child {
+  border-left: 0;
+}
+
+.dg-table tr > :last-child {
+  border-right: 0;
+}
+
+.dg-table thead tr:first-child > * {
+  border-top: 0;
+}
+
+.dg-table th.dg-label,
+.dg-table thead th:first-child {
+  text-align: left;
+}
+
+.dg-table th.dg-label {
+  font-size: 12px;
+  text-transform: none;
+}
+
+.dg-center {
+  font-family: var(--dg-entry);
+  font-size: 16px;
+}
+
+.dg-stats th:first-child {
+  width: 34%;
+}
+
+.dg-stats th:nth-child(2),
+.dg-stats th:nth-child(3) {
+  width: 13%;
+}
+
+.dg-derived th:first-child {
+  width: 46%;
+}
+
+.dg-bonds th:last-child {
+  width: 18%;
+}
+
+.dg-derived + .dg-field,
+.dg-bonds + .dg-field {
+  border-top: var(--dg-line);
+}
+
+.dg-incidents {
+  border-top: var(--dg-line);
+  border-bottom: 0;
+}
+
+/* Browsers draw a fieldset's legend on its top border; a floated legend is laid out like any other
+   caption instead, below the line. */
+.dg-incidents > legend {
+  float: left;
+}
+
+.dg-incidents__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.dg-incidents__group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dg-incidents__group em {
+  margin-left: 2px;
+}
+
+.dg-adapted {
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+/*
+ * One row grid shared by all three columns (via subgrid), with equal-height rows:
+ * a two-row specialty cell is then exactly as tall as two single cells, and rows
+ * line up across columns like on the paper sheet.
+ */
+.dg-skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(18, minmax(28px, 1fr));
+}
+
+.dg-skills__column {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+
+.dg-skills__column + .dg-skills__column {
+  border-left: var(--dg-line);
+}
+
+.dg-skill {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 44px;
+  border-bottom: var(--dg-line);
+}
+
+.dg-skill__check {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.dg-skill__name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.dg-skill__name--other {
+  flex-direction: row;
+  align-items: center;
+}
+
+.dg-skill__name--other .dg-roll {
+  margin-right: 4px;
+}
+
+.dg-skill__value {
+  display: flex;
+  border-left: var(--dg-line);
+}
+
+.dg-skill__header {
+  grid-column: 1 / -1;
+  align-self: center;
+  padding-left: 22px;
+}
+
+/* Everything that rolls looks alike: dotted underline (labels) or the dice icon. */
+.dg-test,
+.dg-roll {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.dg-test {
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 3px;
+}
+
+.dg-roll {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.dg-test:not(:disabled),
+.dg-roll:not(:disabled) {
+  cursor: pointer;
+}
+
+.dg-test:not(:disabled):hover,
+.dg-roll:not(:disabled):hover {
+  color: var(--dg-green);
+  text-decoration-style: solid;
+}
+
+.dg-sheet :disabled.dg-test {
+  text-decoration: none;
+}
+
+.dg-dice {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.dg-skill__name .dg-test {
+  font-size: 14px;
+}
+
+.dg-note {
+  margin: 0;
+  padding: 3px 8px;
+  border-top: var(--dg-line);
+  font-size: 13px;
+  text-align: center;
+}
+
+label.dg-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dg-note--action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dg-improve,
+.dg-dialog button {
+  padding: 2px 8px;
+  border: var(--dg-line);
+  background: var(--dg-paper);
+  color: var(--dg-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dg-improve:not(:disabled):hover,
+.dg-dialog button:hover {
+  background: var(--dg-ink);
+  color: var(--dg-paper);
+}
+
+.dg-improve:disabled {
+  opacity: 0.4;
+}
+
+.dg-error {
+  margin: 4px 0 0;
+  color: var(--dg-red);
+}
+
+.dg-weapons th:first-child {
+  width: 22%;
+}
+
+.dg-weapons td:first-child {
+  display: flex;
+  align-items: center;
+  height: 30px;
+}
+
+.dg-weapon-letter {
+  flex-shrink: 0;
+  width: 20px;
+}
+
+.dg-remarks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 360px;
+}
+
+.dg-remarks > .dg-field {
+  border-right: var(--dg-line);
+  border-bottom: 0;
+}
+
+.dg-training {
+  border-top: var(--dg-line);
+}
+
+.dg-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 4px;
+  border: var(--dg-thick);
+}
+
+.dg-signatures .dg-field {
+  min-height: 42px;
+  border-bottom: 0;
+}
+
+.dg-signatures .dg-field:first-child {
+  border-right: var(--dg-line);
+}
+
+.dg-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+.dg-footer b {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.dg-footer__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.dg-footer small {
+  font-family: 'Jost', sans-serif;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.dg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dg-dialog {
+  /* The host's CSS reset removes the browser's centering of modal dialogs. */
+  margin: auto;
+  min-width: 300px;
+  max-width: min(90vw, 440px);
+  padding: 16px;
+  border: var(--dg-thick);
+  background: var(--dg-paper);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+}
+
+.dg-dialog::backdrop {
+  background: rgb(0 0 0 / 30%);
+}
+
+.dg-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.dg-dialog__modifiers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.dg-dialog__modifiers button {
+  display: grid;
+  gap: 2px;
+  padding: 8px 4px;
+  font-family: var(--dg-entry);
+  font-size: 18px;
+}
+
+.dg-dialog__modifiers small {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.dg-chat {
+  padding: 6px 8px;
+  border: var(--dg-line);
+  background: var(--dg-paper);
+  font-size: 16px;
+}
+
+.dg-chat__label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.dg-chat__result {
+  margin: 4px 0 0;
+}
+
+.dg-chat__result {
+  font-family: var(--dg-entry);
+}
+
+.dg-chat__result strong {
+  font-size: 26px;
+}
+
+.dg-chat__list {
+  margin: 4px 0 0;
+  padding-left: 1.25em;
+  font-family: var(--dg-entry);
+  list-style: disc;
+}
+
+.dg-stamp {
+  display: inline-block;
+  margin: 6px 0 2px;
+  /* The trailing letter-spacing is taken off the right padding, so the text sits in the middle. */
+  padding: 0.2em calc(8px - 0.12em) 0.2em 8px;
+  border: 2px solid currentcolor;
+  font-family: var(--dg-entry);
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+.dg-stamp--critical {
+  border-style: double;
+  border-width: 4px;
+  color: var(--dg-green);
+}
+
+.dg-stamp--success {
+  color: var(--dg-green);
+}
+
+.dg-stamp--failure {
+  color: var(--dg-red);
+}
+
+.dg-stamp--fumble {
+  border-style: double;
+  border-width: 4px;
+  color: var(--dg-red);
+}
+
+.dg-stamp--lethal {
+  border-style: double;
+  border-width: 4px;
+  background: var(--dg-red);
+  color: var(--dg-paper);
+}
+
+.dg-weapon-cell {
+  display: flex;
+  align-items: center;
+}
+
+.dg-weapons th:nth-child(2) {
+  width: 15%;
+}
+
+/* The rating rolls the skill, so it always shows in full; the skill name gives way. */
+.dg-weapon-cell .dg-test {
+  flex-shrink: 0;
+  max-width: none;
+  margin-left: 4px;
+  overflow: visible;
+  font-family: var(--dg-entry);
+  font-size: 16px;
+}
+
+.dg-weapons select,
+.dg-training select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  border: 0;
+  background: transparent;
+  color: var(--dg-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* Input on its own row, then Cancel | Roll side by side. */
+.dg-dialog__custom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 6px;
+  margin-top: 10px;
+}
+
+.dg-dialog__custom label {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+/* The dialog sits inside .dg-sheet, so this has to outrank the sheet's borderless inputs. */
+.dg-sheet .dg-dialog input {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0 4px;
+  line-height: 1.5;
+  border: var(--dg-line);
+  font-family: var(--dg-entry);
+  font-size: 16px;
+}
+
+.dg-sheet > .dg-error {
+  position: sticky;
+  bottom: 0;
+  padding: 4px 8px;
+  background: var(--dg-paper);
+  border: 1px solid var(--dg-red);
+}

@@ -1,0 +1,10 @@
+[fmt]
+printWidth = 100
+semi = true
+singleQuote = true
+singleAttributePerLine = true
+sortPackageJson = true
+
+[lint]
+typeAware = true
+ignorePatterns = ["dist/"]
