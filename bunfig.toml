@@ -4,6 +4,7 @@ semi = true
 singleQuote = true
 singleAttributePerLine = true
 sortPackageJson = true
+ignorePatterns = ["dist/"]
 
 [lint]
 typeAware = true
