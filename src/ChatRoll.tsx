@@ -1,4 +1,5 @@
 import { type ChatRollProps, type Roll, useLocalize } from '@fumblevtt/sdk';
+import type { ReactNode } from 'react';
 import { type Static, type TSchema, Type } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 
@@ -45,7 +46,7 @@ function PercentileResult({ roll, target, note }: { roll: Roll; target: number; 
   );
 }
 
-function RollBody({ roll }: { roll: Roll }) {
+function RollBody({ roll, children }: { roll: Roll; children: ReactNode }) {
   const t = useLocalize();
   const lethality = dataOf(LethalityData, roll);
   if (lethality) {
@@ -93,19 +94,14 @@ function RollBody({ roll }: { roll: Roll }) {
     );
   }
 
-  return (
-    <p className="dg-chat__result">
-      {roll.formula}
-      {roll.dice.length > 1 && `: ${roll.dice.join(' + ')}`} = <strong>{roll.total}</strong>
-    </p>
-  );
+  return <p className="dg-chat__result">{children}</p>;
 }
 
-export function DeltaGreenChatRoll({ roll }: ChatRollProps) {
+export function DeltaGreenChatRoll({ roll, children }: ChatRollProps) {
   return (
     <div className="dg-chat">
       <p className="dg-chat__label">{roll.label}</p>
-      <RollBody roll={roll} />
+      <RollBody roll={roll}>{children}</RollBody>
     </div>
   );
 }

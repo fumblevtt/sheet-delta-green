@@ -9,14 +9,12 @@ export type SectionProps = {
   readOnly: boolean;
 };
 
-/** A percentile test the player started; `onFail` marks the failure on the sheet. */
 export type Test = {
   label: string;
   base: number;
   onFail?: (data: DeltaGreenSheetData) => DeltaGreenSheetData;
 };
 
-/** Shift+click asks for a modifier first. */
 export type StartTest = (test: Test, withModifier: boolean) => void;
 
 export function SideLabel({ children }: { children: string }) {
@@ -34,7 +32,6 @@ export function Field({
   children,
 }: {
   caption: ReactNode;
-  /** Defaults to a string caption. */
   title?: string;
   className?: string;
   children: ReactNode;

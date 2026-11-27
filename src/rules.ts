@@ -3,10 +3,8 @@ import { SKILLS, type SkillId } from './skills';
 
 type RollOutcome = 'critical' | 'success' | 'failure' | 'fumble';
 
-/** What rolls carry in `Roll.data`, so the chat can show their outcome. */
 export type TestRollData = { kind: 'test'; target: number; base: number; modifier: number };
 export type LethalityRollData = { kind: 'lethality'; target: number };
-/** The improved skills' names, one per die in the same order. */
 export type ImprovementRollData = { kind: 'improvement'; skills: string[] };
 
 export const MODIFIERS = [-40, -20, 20, 40] as const;
@@ -37,10 +35,6 @@ export function startingPoints(stats: DeltaGreenSheetData['stats']) {
   };
 }
 
-/**
- * After a statistic changed: points still at their starting value follow the new one; points the
- * game has changed (damage, SAN loss) stay.
- */
 export function followStats(
   before: DeltaGreenSheetData,
   after: DeltaGreenSheetData,
@@ -62,7 +56,6 @@ export function getDerivedMaximums(data: DeltaGreenSheetData) {
   return { hp, wp, san: 99 - (data.skills.unnatural?.value ?? 0) };
 }
 
-/** 01 and doubles are criticals when they succeed and fumbles when they fail; 100 always fumbles. */
 export function rollOutcome(d100: number, target: number): RollOutcome {
   if (d100 === 1) return 'critical';
   if (d100 === 100) return 'fumble';
@@ -87,14 +80,11 @@ export function checkOtherSkill(data: DeltaGreenSheetData, index: number): Delta
   };
 }
 
-/** Display names the sheet's language gives skills; rules stay free of translations. */
 export type SkillLabels = {
   skill: (id: string) => string;
-  /** The name of an unnamed other-skill row (0-based). */
   other: (index: number) => string;
 };
 
-/** Names of the checked skills, in the order `applyImprovement` uses their dice. */
 export function checkedSkillNames(data: DeltaGreenSheetData, labels: SkillLabels): string[] {
   return [
     ...SKILLS.filter((skill) => skill.checkable && data.skills[skill.id]?.failed).map((skill) =>
@@ -106,7 +96,6 @@ export function checkedSkillNames(data: DeltaGreenSheetData, labels: SkillLabels
   ];
 }
 
-/** Adds one die to each checked skill, in `checkedSkillNames` order, and erases all checks. */
 export function applyImprovement(
   data: DeltaGreenSheetData,
   dice: readonly number[],
@@ -133,17 +122,14 @@ export function applyImprovement(
   return { ...data, skills, otherSkills };
 }
 
-/** A failed Lethality roll still hurts: the two d10 added, a 0 counting as 10 (37 → 10, 00 → 20). */
 export function lethalityDamage(d100: number): number {
   return (Math.floor(d100 / 10) % 10 || 10) + (d100 % 10 || 10);
 }
 
 const FORMULA = /^[+-]?(?:\d+d\d+|\d+)(?:[+-](?:\d+d\d+|\d+))*$/i;
 
-/** A dice formula like '1d6', '2d4 + 1' or '3'. */
 export const isFormula = (formula: string) => FORMULA.test(formula.replace(/\s+/g, ''));
 
-/** A skill a weapon or special training uses: a sheet skill's id, or 'other:<row>'. */
 export type SkillChoice = {
   id: string;
   label: string;
@@ -183,7 +169,6 @@ export function skillChoices(
   return [...skills, ...others];
 }
 
-/** A stat a special training can use instead of a skill: 'stat:<key>', tested at ×5. */
 export function statChoices(
   data: DeltaGreenSheetData,
   statName: (key: StatKey) => string,

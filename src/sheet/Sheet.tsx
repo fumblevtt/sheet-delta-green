@@ -32,64 +32,43 @@ export function DeltaGreenSheet({
   const t = useLocalize();
   const skillLabels = useSkillLabels();
   const [pendingTest, setPendingTest] = useState<Test | null>(null);
-  const [rollError, setRollError] = useState('');
 
-  async function attempt(what: string, run: () => Promise<void>) {
-    setRollError('');
-    try {
-      await run();
-    } catch (error) {
-      setRollError(
-        error instanceof Error
-          ? t('error.rollWithReason', { what, reason: error.message })
-          : t('error.roll', { what }),
-      );
-    }
-  }
-
-  const rollTest = (test: Test, modifier: number) =>
-    attempt(test.label, async () => {
-      const rollData: TestRollData = {
-        kind: 'test',
-        target: modifiedTarget(test.base, modifier),
-        base: test.base,
-        modifier,
-      };
-      const result = await roll({ formula: '1d100', label: test.label, data: rollData });
+  function rollTest(test: Test, modifier: number) {
+    const rollData: TestRollData = {
+      kind: 'test',
+      target: modifiedTarget(test.base, modifier),
+      base: test.base,
+      modifier,
+    };
+    void roll({ formula: '1d100', label: test.label, data: rollData }).then((result) => {
       const { onFail } = test;
       if (onFail && isFailure(rollOutcome(result.total, rollData.target))) onChange(onFail);
     });
+  }
 
   const weaponRolls: WeaponRolls = {
     test: startTest,
-    damage: (label, formula) =>
-      void attempt(label, async () => {
-        await roll({ formula, label });
-      }),
-    lethality: (label, target) =>
-      void attempt(label, async () => {
-        const rollData: LethalityRollData = { kind: 'lethality', target };
-        await roll({ formula: '1d100', label, data: rollData });
-      }),
+    damage: (label, formula) => void roll({ formula, label }),
+    lethality: (label, target) => {
+      const rollData: LethalityRollData = { kind: 'lethality', target };
+      void roll({ formula: '1d100', label, data: rollData });
+    },
   };
 
   function startTest(test: Test, withModifier: boolean) {
     if (withModifier) setPendingTest(test);
-    else void rollTest(test, 0);
+    else rollTest(test, 0);
   }
 
-  const improveSkills = () =>
-    attempt(t('error.skillImprovement'), async () => {
-      const names = checkedSkillNames(data, skillLabels);
-      if (names.length === 0) return;
-      const rollData: ImprovementRollData = { kind: 'improvement', skills: names };
-      const result = await roll({
-        formula: `${names.length}d4`,
-        label: t('roll.skillImprovement'),
-        data: rollData,
-      });
-      onChange((current) => applyImprovement(current, result.dice));
-    });
+  function improveSkills() {
+    const names = checkedSkillNames(data, skillLabels);
+    if (names.length === 0) return;
+    const rollData: ImprovementRollData = { kind: 'improvement', skills: names };
+    const label = t('roll.skillImprovement');
+    void roll({ formula: `${names.length}d4`, label, data: rollData }).then((result) =>
+      onChange((current) => applyImprovement(current, result.dice)),
+    );
+  }
 
   const section = { data, onChange, readOnly };
 
@@ -113,7 +92,7 @@ export function DeltaGreenSheet({
         <SkillSets
           {...section}
           startTest={startTest}
-          onImprove={() => void improveSkills()}
+          onImprove={improveSkills}
         />
       </article>
 
@@ -149,21 +128,12 @@ export function DeltaGreenSheet({
         </footer>
       </article>
 
-      {rollError && (
-        <p
-          className="dg-error"
-          role="alert"
-        >
-          {rollError}
-        </p>
-      )}
-
       {pendingTest && (
         <ModifierDialog
           test={pendingTest}
           onPick={(modifier) => {
             setPendingTest(null);
-            void rollTest(pendingTest, modifier);
+            rollTest(pendingTest, modifier);
           }}
           onCancel={() => setPendingTest(null)}
         />

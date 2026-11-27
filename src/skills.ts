@@ -1,9 +1,7 @@
 type SkillDefinition = {
   id: string;
   base: number;
-  /** Art, Craft, … take a second row on the sheet for the specialty. */
   specialty?: true;
-  /** Unnatural cannot be improved by failure. */
   checkable: boolean;
 };
 
@@ -57,7 +55,6 @@ export type SkillId = Skill['id'];
 
 export const OTHER_SKILL_COUNT = 6;
 
-/** The three skill columns of the official sheet, top to bottom. Specialty skills span two rows. */
 export type SkillCell =
   { kind: 'skill'; skill: Skill } | { kind: 'header' } | { kind: 'other'; index: number };
 

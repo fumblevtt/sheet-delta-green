@@ -37,7 +37,6 @@ export const DeltaGreenSchema = Type.Object({
     sex: Type.Union([Type.Literal(''), Type.Literal('F'), Type.Literal('M'), Type.Literal('X')], {
       default: '',
     }),
-    /** Written next to the third box. */
     sexOther: text(),
     ageAndDob: text(),
     education: text(),
@@ -67,7 +66,6 @@ export const DeltaGreenSchema = Type.Object({
   weapons: rows(
     Type.Object({
       name: text(),
-      /** The skill it attacks with, see `skillChoices`. */
       skill: text(),
       range: text(),
       damage: text(),
@@ -83,7 +81,6 @@ export const DeltaGreenSchema = Type.Object({
   specialTraining: rows(
     Type.Object({
       name: text(),
-      /** The skill or stat it uses, see `skillChoices` and `statChoices`. */
       skillOrStat: text(),
     }),
     6,
@@ -99,7 +96,6 @@ export type SkillEntry = Static<typeof SkillSchema>;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Every skill of the sheet, with its base value where the stored one is missing or invalid. */
 function castSkills(raw: unknown): Record<string, SkillEntry> {
   const source = isRecord(raw) ? raw : {};
   return Object.fromEntries(

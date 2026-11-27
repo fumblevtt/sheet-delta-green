@@ -359,8 +359,7 @@
   border-bottom: 0;
 }
 
-/* Browsers draw a fieldset's legend on its top border; a floated legend is laid out like any other
-   caption instead, below the line. */
+/* A floated legend is laid out below the border like any caption, not drawn on it. */
 .dg-incidents > legend {
   float: left;
 }
@@ -386,11 +385,7 @@
   text-decoration: underline;
 }
 
-/*
- * One row grid shared by all three columns (via subgrid), with equal-height rows:
- * a two-row specialty cell is then exactly as tall as two single cells, and rows
- * line up across columns like on the paper sheet.
- */
+/* One subgrid with equal-height rows, so a two-row specialty cell matches two single cells and rows line up across columns. */
 .dg-skills {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -447,7 +442,6 @@
   padding-left: 22px;
 }
 
-/* Everything that rolls looks alike: dotted underline (labels) or the dice icon. */
 .dg-test,
 .dg-roll {
   padding: 0;
@@ -535,11 +529,6 @@ label.dg-note {
 
 .dg-improve:disabled {
   opacity: 0.4;
-}
-
-.dg-error {
-  margin: 4px 0 0;
-  color: var(--dg-red);
 }
 
 .dg-weapons th:first-child {
@@ -769,7 +758,6 @@ label.dg-note {
   font-size: 13px;
 }
 
-/* Input on its own row, then Cancel | Roll side by side. */
 .dg-dialog__custom {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -795,12 +783,4 @@ label.dg-note {
   border: var(--dg-line);
   font-family: var(--dg-entry);
   font-size: 16px;
-}
-
-.dg-sheet > .dg-error {
-  position: sticky;
-  bottom: 0;
-  padding: 4px 8px;
-  background: var(--dg-paper);
-  border: 1px solid var(--dg-red);
 }

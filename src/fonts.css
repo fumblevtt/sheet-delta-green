@@ -1,7 +1,5 @@
-/* Bundled with the module, so browsers never contact a font service. See NOTICE.md.
-   The Special Elite files have rebalanced vertical metrics; see scripts/patch-special-elite-metrics.py. */
+/* Bundled so browsers never contact a font service (see NOTICE.md); Special Elite's metrics are patched by scripts/patch-special-elite-metrics.py. */
 
-/* Barlow Condensed, latin-ext */
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
@@ -14,7 +12,6 @@
     U+A720-A7FF;
 }
 
-/* Barlow Condensed, latin */
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
@@ -26,7 +23,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Jost, latin-ext */
 @font-face {
   font-family: 'Jost';
   font-style: normal;
@@ -39,7 +35,6 @@
     U+A720-A7FF;
 }
 
-/* Jost, latin */
 @font-face {
   font-family: 'Jost';
   font-style: normal;
@@ -51,7 +46,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Special Elite, latin-ext */
 @font-face {
   font-family: 'Special Elite';
   font-style: normal;
@@ -64,7 +58,6 @@
     U+A720-A7FF;
 }
 
-/* Special Elite, latin */
 @font-face {
   font-family: 'Special Elite';
   font-style: normal;
