@@ -117,11 +117,11 @@ export function parse(raw: unknown): DeltaGreenSheetData {
   return {
     ...data,
     skills: castSkills(source.skills),
-    // Weapons used to hold a free-text skill %.
+    // Only a known skill; anything else, like free text, is cleared.
     weapons: data.weapons.map((weapon) =>
       isSkillRef(weapon.skill) ? weapon : { ...weapon, skill: '' },
     ),
-    // Special training used to hold a free-text skill or stat.
+    // Only a known skill or stat; anything else, like free text, is cleared.
     specialTraining: data.specialTraining.map((entry) =>
       isTrainingRef(entry.skillOrStat) ? entry : { ...entry, skillOrStat: '' },
     ),
