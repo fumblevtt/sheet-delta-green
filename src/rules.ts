@@ -53,7 +53,7 @@ export function followStats(
 
 export function getDerivedMaximums(data: DeltaGreenSheetData) {
   const { hp, wp } = startingPoints(data.stats);
-  return { hp, wp, san: 99 - (data.skills.unnatural?.value ?? 0) };
+  return { hp, wp, san: Math.max(0, 99 - (data.skills.unnatural?.value ?? 0)) };
 }
 
 export function rollOutcome(d100: number, target: number): RollOutcome {
@@ -101,8 +101,9 @@ export function applyImprovement(
   dice: readonly number[],
 ): DeltaGreenSheetData {
   let next = 0;
+  // Improvement stops at 99, but never lowers a rating set higher by hand.
   const improve = (value: number, failed: boolean) =>
-    Math.min(99, value + (failed ? (dice[next++] ?? 0) : 0));
+    failed ? Math.max(value, Math.min(99, value + (dice[next++] ?? 0))) : value;
 
   const skills = { ...data.skills };
   for (const skill of SKILLS) {
