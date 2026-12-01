@@ -105,7 +105,7 @@
   "skillSets.failed": "{label} failed",
   "skillSets.header": "Foreign Languages and Other Skills:",
   "skillSets.improve": "Improve checked skills",
-  "skillSets.note": "Check a box when you attempt to use a skill and fail. After the session, add 1D4 to each checked skill and erase all checks.",
+  "skillSets.note": "A skill is checked automatically when a test with it fails. After the session, improving adds 1D4 to each checked skill and clears the checks.",
   "skillSets.otherDefault": "Other skill {n}",
   "skillSets.otherName": "Other skill {n} name",
   "skillSets.rating": "{label} rating",

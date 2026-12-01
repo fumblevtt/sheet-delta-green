@@ -105,7 +105,7 @@
   "skillSets.failed": "{label} misslungen",
   "skillSets.header": "Fremdsprachen und sonstige Fertigkeiten:",
   "skillSets.improve": "Markierte Fertigkeiten verbessern",
-  "skillSets.note": "Mach ein Kreuz, wenn eine Probe fehlschlägt. Addiere nach der Sitzung 1W4 auf jede angekreuzte Fertigkeit; lösche die Kreuze dann.",
+  "skillSets.note": "Eine Fertigkeit wird automatisch angekreuzt, wenn eine Probe darauf fehlschlägt. Nach der Sitzung addiert das Verbessern 1W4 auf jede angekreuzte Fertigkeit und löscht die Kreuze.",
   "skillSets.otherDefault": "Andere Fertigkeit {n}",
   "skillSets.otherName": "Andere Fertigkeit {n} Name",
   "skillSets.rating": "{label} Wert",
