@@ -2,7 +2,7 @@ import { useLocalize } from '@fumblevtt/sdk';
 
 import { checkedSkillNames, checkOtherSkill, checkSkill } from '../../rules';
 import type { SkillEntry } from '../../schema';
-import { cellRows, SKILL_COLUMNS, type Skill, type SkillCell } from '../../skills';
+import { cellRows, skillColumns, type Skill, type SkillCell } from '../../skills';
 import {
   CheckBox,
   NumberInput,
@@ -153,7 +153,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
       <SideLabel>{t('section.skillSets')}</SideLabel>
       <div>
         <div className="dg-skills">
-          {SKILL_COLUMNS.map((column, columnIndex) => (
+          {skillColumns(skillLabels.skill).map((column, columnIndex) => (
             <div
               key={columnIndex}
               className="dg-skills__column"

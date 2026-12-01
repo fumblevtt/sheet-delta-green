@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { Value } from '@sinclair/typebox/value';
 
 import { createData, DeltaGreenSchema, getName, parse } from './schema';
-import { SKILL_COLUMNS, cellRows, SKILLS } from './skills';
+import { SKILL_COLUMNS, cellRows, skillColumns, SKILLS } from './skills';
+import de from '../lang/de.json';
+import en from '../lang/en.json';
 
 describe('Delta Green schema', () => {
   test('a new agent has the name, base skills and starting derived attributes', () => {
@@ -38,6 +40,22 @@ describe('Delta Green schema', () => {
     for (const garbage of [{}, null, 'agent', [1, 2], 42]) {
       expect(Value.Check(DeltaGreenSchema, parse(garbage))).toBe(true);
     }
+  });
+
+  test.each([
+    ['en', en],
+    ['de', de],
+  ])('the %s skills are sorted by name and fill the printed rows', (_, lang) => {
+    const name = (id: string) => (lang as Record<string, string>)[`skills.${id}`] ?? id;
+    const columns = skillColumns(name);
+    expect(columns).not.toBe(SKILL_COLUMNS);
+    const names = columns
+      .flat()
+      .flatMap((cell) => (cell.kind === 'skill' ? [name(cell.skill.id)] : []));
+    expect(names).toEqual(
+      names.toSorted((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })),
+    );
+    expect(names).toHaveLength(SKILLS.length);
   });
 
   test('the skill columns fill the 18 rows of the printed sheet', () => {
