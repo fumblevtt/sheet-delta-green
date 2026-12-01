@@ -84,7 +84,7 @@ export function NumberInput({
   onChange,
   disabled,
   label,
-  max = 99,
+  max = 999,
 }: InputProps<number> & { max?: number }) {
   return (
     <input

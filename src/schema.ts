@@ -5,7 +5,8 @@ import { isSkillRef, isTrainingRef, startingPoints } from './rules';
 import { OTHER_SKILL_COUNT, SKILLS } from './skills';
 
 const text = () => Type.String({ default: '' });
-const rating = (fallback = 0) => Type.Integer({ minimum: 0, maximum: 99, default: fallback });
+// Above 99 too: an NPC may be far better than any agent.
+const rating = (fallback = 0) => Type.Integer({ minimum: 0, maximum: 999, default: fallback });
 const points = () => Type.Integer({ minimum: 0, maximum: 999, default: 0 });
 /** Fixed-length rows, as printed on the sheet. */
 const rows = <T extends TSchema>(item: T, count: number) =>
