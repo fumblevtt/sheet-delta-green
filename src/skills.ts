@@ -79,3 +79,29 @@ export const SKILL_COLUMNS: readonly SkillCell[][] = [
 
 export const cellRows = (cell: SkillCell) =>
   cell.kind === 'skill' && 'specialty' in cell.skill ? 2 : 1;
+
+const COLUMN_ROWS = 18;
+const rowsOf = (column: readonly SkillCell[]) =>
+  column.reduce((rows, cell) => rows + cellRows(cell), 0);
+
+/**
+ * The skills sorted by their name in the sheet's language, filling the columns top to bottom.
+ * Falls back to the printed sheet's order if a two-row skill would not fit a column's end.
+ */
+export function skillColumns(name: (id: SkillId) => string): readonly SkillCell[][] {
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
+  const sorted = [...SKILLS].sort((a, b) => collator.compare(name(a.id), name(b.id)));
+  const columns: SkillCell[][] = [[], [], []];
+  let column = 0;
+  for (const skill of sorted) {
+    const cell: SkillCell = { kind: 'skill', skill };
+    if (rowsOf(columns[column] ?? []) + cellRows(cell) > COLUMN_ROWS) column++;
+    columns[column]?.push(cell);
+  }
+  const last = SKILL_COLUMNS.at(-1) ?? [];
+  columns[2]?.push(...last.filter((cell) => cell.kind !== 'skill'));
+  const fits =
+    columns.flat().length === SKILL_COLUMNS.flat().length &&
+    columns.every((cells) => rowsOf(cells) === COLUMN_ROWS);
+  return fits ? columns : SKILL_COLUMNS;
+}
