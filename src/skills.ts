@@ -84,10 +84,7 @@ const COLUMN_ROWS = 18;
 const rowsOf = (column: readonly SkillCell[]) =>
   column.reduce((rows, cell) => rows + cellRows(cell), 0);
 
-/**
- * The skills sorted by their name in the sheet's language, filling the columns top to bottom.
- * Falls back to the printed sheet's order if a two-row skill would not fit a column's end.
- */
+// Falls back to the printed order when a two-row skill would straddle a column break.
 export function skillColumns(name: (id: SkillId) => string): readonly SkillCell[][] {
   const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
   const sorted = [...SKILLS].sort((a, b) => collator.compare(name(a.id), name(b.id)));
