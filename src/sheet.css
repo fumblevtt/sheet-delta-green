@@ -656,8 +656,10 @@ label.dg-note {
 }
 
 .dg-chat {
-  padding: 6px 8px;
-  border: var(--dg-line);
+  padding: 8px 12px;
+  /* A softer line than the sheet's, so the card sits in the host's chat. */
+  border: 1px solid color-mix(in srgb, var(--dg-ink) 25%, transparent);
+  border-radius: 6px;
   background: var(--dg-paper);
   font-size: 16px;
 }
