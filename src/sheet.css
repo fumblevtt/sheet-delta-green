@@ -186,8 +186,9 @@
   align-self: stretch;
 }
 
+/* Fills its field, and a drag past that grows it: flex: 1 alone would ignore the dragged height. */
 .dg-sheet textarea {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 48px;
   resize: vertical;
 }
