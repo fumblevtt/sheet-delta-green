@@ -2,7 +2,13 @@ import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 
 import { isSkillRef, isTrainingRef, startingPoints } from './rules';
-import { OTHER_SKILL_COUNT, SKILLS } from './skills';
+import {
+  isSpecialtySkill,
+  MAX_SPECIALTIES,
+  MAX_OTHER_SKILLS,
+  SKILLS,
+  SPECIALTY_SKILL_IDS,
+} from './skills';
 
 const text = () => Type.String({ default: '' });
 // Above 99 too: an NPC may be far better than any agent.
@@ -17,10 +23,16 @@ const rows = <T extends TSchema>(item: T, count: number) =>
   });
 
 const StatSchema = Type.Object({ score: rating(10), features: text() });
+const SpecialtySchema = Type.Object({
+  specialty: text(),
+  value: rating(),
+  failed: Type.Boolean({ default: false }),
+});
 const SkillSchema = Type.Object({
   value: rating(),
   failed: Type.Boolean({ default: false }),
-  specialty: Type.Optional(Type.String()),
+  /** Skills like Craft only, which have no rating of their own. */
+  specialties: Type.Optional(Type.Array(SpecialtySchema, { maxItems: MAX_SPECIALTIES })),
 });
 const OtherSkillSchema = Type.Object({
   name: text(),
@@ -60,7 +72,7 @@ export const DeltaGreenSchema = Type.Object({
   violence: rows(Type.Boolean({ default: false }), 3),
   helplessness: rows(Type.Boolean({ default: false }), 3),
   skills: Type.Record(Type.String(), SkillSchema),
-  otherSkills: rows(OtherSkillSchema, OTHER_SKILL_COUNT),
+  otherSkills: Type.Array(OtherSkillSchema, { maxItems: MAX_OTHER_SKILLS, default: [] }),
   wounds: text(),
   firstAidAttempted: Type.Boolean({ default: false }),
   gear: text(),
@@ -93,6 +105,7 @@ export const DeltaGreenSchema = Type.Object({
 export type DeltaGreenSheetData = Static<typeof DeltaGreenSchema>;
 export type StatKey = keyof DeltaGreenSheetData['stats'];
 export type SkillEntry = Static<typeof SkillSchema>;
+export type SpecialtyEntry = Static<typeof SpecialtySchema>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -106,8 +119,27 @@ function castSkills(raw: unknown): Record<string, SkillEntry> {
       const value = Value.Check(SkillSchema.properties.value, isRecord(stored) && stored.value)
         ? entry.value
         : skill.base;
-      const { specialty, ...rest } = { ...entry, value };
-      return [skill.id, 'specialty' in skill ? { ...rest, specialty: specialty ?? '' } : rest];
+      if (!isSpecialtySkill(skill)) {
+        const { specialties: _specialties, ...rest } = { ...entry, value };
+        return [skill.id, rest];
+      }
+      // Sheets from before specialties had a list hold one beside the skill.
+      const listed =
+        isRecord(stored) && Array.isArray(stored.specialties)
+          ? (entry.specialties ?? [])
+          : [
+              {
+                specialty:
+                  isRecord(stored) && typeof stored.specialty === 'string' ? stored.specialty : '',
+                value,
+                failed: entry.failed,
+              },
+            ];
+      // Always one at least, empty to start with, as printed.
+      const specialties = listed.length
+        ? listed
+        : [{ specialty: '', value: skill.base, failed: false }];
+      return [skill.id, { value: skill.base, failed: false, specialties }];
     }),
   );
 }
@@ -115,17 +147,44 @@ function castSkills(raw: unknown): Record<string, SkillEntry> {
 export function parse(raw: unknown): DeltaGreenSheetData {
   const source = isRecord(raw) ? raw : {};
   const data = Value.Cast(DeltaGreenSchema, source);
+  const skills = castSkills(source.skills);
+  // A reference to a skill like Craft itself, from before it had a list, means the specialty
+  // that was beside it: now the first.
+  const toSpecialty = (ref: string) => (SPECIALTY_SKILL_IDS.includes(ref) ? `${ref}:0` : ref);
+  // Sheets from before had six fixed rows for other skills (and no specialty lists): blank rows
+  // go, and what used a row after them follows it. A blank row added since stays.
+  const storedSkills = isRecord(source.skills) ? source.skills : {};
+  const older = !SPECIALTY_SKILL_IDS.every((id) => {
+    const stored = storedSkills[id];
+    return isRecord(stored) && Array.isArray(stored.specialties);
+  });
+  const kept = data.otherSkills.flatMap((skill, index) =>
+    !older || skill.name.trim() || skill.value > 0 || skill.failed ? [index] : [],
+  );
+  const toOther = (ref: string) => {
+    const [kind, at] = ref.split(':');
+    if (kind !== 'other' || at === undefined) return ref;
+    const index = kept.indexOf(Number(at));
+    return index < 0 ? '' : `other:${index}`;
+  };
+  const resolve = (ref: string) => toOther(toSpecialty(ref));
   return {
     ...data,
-    skills: castSkills(source.skills),
+    skills,
+    // Always one at least, empty to start with.
+    otherSkills: kept.length
+      ? kept.flatMap((index) => data.otherSkills[index] ?? [])
+      : [{ name: '', value: 0, failed: false }],
     // Only a known skill; anything else, like free text, is cleared.
-    weapons: data.weapons.map((weapon) =>
-      isSkillRef(weapon.skill) ? weapon : { ...weapon, skill: '' },
-    ),
+    weapons: data.weapons.map((weapon) => {
+      const skill = resolve(weapon.skill);
+      return { ...weapon, skill: isSkillRef(skill) ? skill : '' };
+    }),
     // Only a known skill or stat; anything else, like free text, is cleared.
-    specialTraining: data.specialTraining.map((entry) =>
-      isTrainingRef(entry.skillOrStat) ? entry : { ...entry, skillOrStat: '' },
-    ),
+    specialTraining: data.specialTraining.map((entry) => {
+      const skillOrStat = resolve(entry.skillOrStat);
+      return { ...entry, skillOrStat: isTrainingRef(skillOrStat) ? skillOrStat : '' };
+    }),
   };
 }
 
