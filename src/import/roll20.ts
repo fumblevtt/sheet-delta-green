@@ -1,7 +1,6 @@
-import en from '../../lang/en.json';
 import { STATS } from '../rules';
 import { type DeltaGreenSheetData, parse, type StatKey } from '../schema';
-import { OTHER_SKILL_COUNT, SKILLS, type SkillId } from '../skills';
+import { isSpecialtySkill, MAX_OTHER_SKILLS, SKILLS } from '../skills';
 
 // The format of the "Roll20 Character Exporter/Importer" browser extension.
 
@@ -24,9 +23,6 @@ const STAT_NAMES: Record<StatKey, string> = {
 };
 
 const snakeCase = (id: string) => id.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-// Roll20 has two of each specialty skill: art_1, art_2.
-const roll20Skill = (skill: (typeof SKILLS)[number]) =>
-  'specialty' in skill ? `${snakeCase(skill.id)}_1` : snakeCase(skill.id);
 
 const text = (attribute: Attribute | undefined, field: keyof Attribute = 'current') => {
   const value = attribute?.[field];
@@ -47,8 +43,14 @@ const ticked = (attribute: Attribute | undefined) => attribute?.current === 'on'
 function reference(value: string): string {
   const name = /^@\{(\w+)\}$/.exec(value)?.[1];
   if (!name) return '';
-  const skill = SKILLS.find((candidate) => roll20Skill(candidate) === name);
-  if (skill) return skill.id;
+  for (const skill of SKILLS) {
+    const key = snakeCase(skill.id);
+    if (!isSpecialtySkill(skill) && name === key) return skill.id;
+    // art_1 and art_2: the first and second specialty.
+    if (isSpecialtySkill(skill) && (name === `${key}_1` || name === `${key}_2`)) {
+      return `${skill.id}:${Number(name.slice(-1)) - 1}`;
+    }
+  }
   const stat = STATS.find((key) => STAT_NAMES[key] === name);
   return stat ? `stat:${stat}` : '';
 }
@@ -101,39 +103,36 @@ export function importRoll20(content: unknown): DeltaGreenSheetData | null {
   const first = (...names: string[]) => names.map((name) => text(get(name))).find(Boolean) ?? '';
   const name = isRecord(content) && typeof content.name === 'string' ? content.name.trim() : '';
 
-  const skills: Record<string, { value?: number; failed: boolean; specialty?: string }> = {};
-  // The sheet has no row for a second specialty.
-  const extraSkills: { name: string; value: number; failed: boolean }[] = [];
+  type Specialty = { specialty: string; value: number; failed: boolean };
+  const skills: Record<string, { value?: number; failed: boolean; specialties?: Specialty[] }> = {};
   for (const skill of SKILLS) {
-    const key = roll20Skill(skill);
-    const value = rating(get(key));
-    skills[skill.id] = {
-      ...(value !== undefined && { value }),
-      failed: ticked(get(`${key}_fail`)),
-      ...('specialty' in skill && { specialty: text(get(`${key}_name`)) }),
-    };
-    if ('specialty' in skill) {
-      const second = `${snakeCase(skill.id)}_2`;
-      const specialty = text(get(`${second}_name`));
-      const secondValue = rating(get(second)) ?? 0;
-      if (specialty || secondValue > 0) {
-        const label = en[`skills.${skill.id as SkillId}` as keyof typeof en];
-        extraSkills.push({
-          name: specialty ? `${label} (${specialty})` : label,
-          value: secondValue,
-          failed: ticked(get(`${second}_fail`)),
-        });
-      }
+    if (!isSpecialtySkill(skill)) {
+      const key = snakeCase(skill.id);
+      const value = rating(get(key));
+      skills[skill.id] = {
+        ...(value !== undefined && { value }),
+        failed: ticked(get(`${key}_fail`)),
+      };
+      continue;
     }
+    // Roll20 has two of each, art_1 and art_2: the first always, as the sheet shows one, the
+    // second when filled in.
+    const specialties = [1, 2].flatMap((slot): Specialty[] => {
+      const key = `${snakeCase(skill.id)}_${slot}`;
+      const specialty = text(get(`${key}_name`));
+      const value = rating(get(key)) ?? skill.base;
+      if (slot > 1 && !specialty && value <= skill.base) return [];
+      return [{ specialty, value, failed: ticked(get(`${key}_fail`)) }];
+    });
+    skills[skill.id] = { failed: false, specialties };
   }
-  const otherSkills = [
-    ...repeating(attributes, 'skills').map((row) => ({
+  const otherSkills = repeating(attributes, 'skills')
+    .map((row) => ({
       name: text(row('name')),
       value: rating(row('rank')) ?? 0,
       failed: ticked(row('fail')),
-    })),
-    ...extraSkills,
-  ].slice(0, OTHER_SKILL_COUNT);
+    }))
+    .slice(0, MAX_OTHER_SKILLS);
 
   return parse({
     personal: {

@@ -91,12 +91,15 @@ describe('importRoll20', () => {
     // Missing on the export: the skill's base.
     expect(data.skills.dodge?.value).toBe(30);
     expect(data.skills.unnatural?.value).toBe(5);
-    expect(data.skills.art).toEqual({ value: 40, failed: false, specialty: 'Painting' });
-    expect(data.otherSkills.slice(0, 3)).toEqual([
-      { name: 'Russian', value: 51, failed: false },
-      { name: 'Art (Singing)', value: 25, failed: false },
-      { name: '', value: 0, failed: false },
-    ]);
+    expect(data.skills.art).toEqual({
+      value: 0,
+      failed: false,
+      specialties: [
+        { specialty: 'Painting', value: 40, failed: false },
+        { specialty: 'Singing', value: 25, failed: false },
+      ],
+    });
+    expect(data.otherSkills).toEqual([{ name: 'Russian', value: 51, failed: false }]);
 
     expect(data.bonds.slice(0, 3)).toEqual([
       { name: 'Dr. Helen Briggs', score: 12 },

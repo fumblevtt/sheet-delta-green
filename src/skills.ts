@@ -53,52 +53,68 @@ export const SKILLS = [
 export type Skill = (typeof SKILLS)[number];
 export type SkillId = Skill['id'];
 
-export const OTHER_SKILL_COUNT = 6;
+/** Single digits, as skill references write them: other:0 to other:9. */
+export const MAX_OTHER_SKILLS = 10;
+/** Single digits, as skill references write them: craft:0 to craft:9. */
+export const MAX_SPECIALTIES = 10;
+
+/** A skill like Craft: a heading over its specialties, each with its own rating. */
+export type SpecialtySkill = Extract<Skill, { specialty: true }>;
+export const isSpecialtySkill = (skill: Skill): skill is SpecialtySkill => 'specialty' in skill;
+export const SPECIALTY_SKILL_IDS: readonly string[] = SKILLS.filter(isSpecialtySkill).map(
+  (skill) => skill.id,
+);
 
 export type SkillCell =
-  { kind: 'skill'; skill: Skill } | { kind: 'header' } | { kind: 'other'; index: number };
+  | { kind: 'skill'; skill: Skill }
+  | { kind: 'specialty'; skill: SpecialtySkill; index: number }
+  | { kind: 'header' }
+  | { kind: 'other'; index: number }
+  | { kind: 'blank' };
 
-const skillCells = (from: SkillId, to: SkillId): SkillCell[] => {
-  const start = SKILLS.findIndex((skill) => skill.id === from);
-  const end = SKILLS.findIndex((skill) => skill.id === to);
-  return SKILLS.slice(start, end + 1).map((skill) => ({ kind: 'skill', skill }));
-};
+/** The last skill of each column but the last on the printed sheet, in its order. */
+const COLUMN_ENDS: readonly SkillId[] = ['firearms', 'psychotherapy'];
+/** Skills per column as printed (16, 16, 10): kept in any language, whatever is added. */
+const endOf = (id: SkillId | undefined) => SKILLS.findIndex((skill) => skill.id === id) + 1;
+const COLUMN_SIZES = COLUMN_ENDS.map((id, index) => endOf(id) - endOf(COLUMN_ENDS[index - 1]));
 
-export const SKILL_COLUMNS: readonly SkillCell[][] = [
-  skillCells('accounting', 'firearms'),
-  skillCells('firstAid', 'psychotherapy'),
-  [
-    ...skillCells('ride', 'unnatural'),
-    { kind: 'header' },
-    ...Array.from({ length: OTHER_SKILL_COUNT }, (_, index): SkillCell => ({
-      kind: 'other',
-      index,
-    })),
-  ],
-];
-
-export const cellRows = (cell: SkillCell) =>
-  cell.kind === 'skill' && 'specialty' in cell.skill ? 2 : 1;
-
-const COLUMN_ROWS = 18;
-const rowsOf = (column: readonly SkillCell[]) =>
-  column.reduce((rows, cell) => rows + cellRows(cell), 0);
-
-// Falls back to the printed order when a two-row skill would straddle a column break.
-export function skillColumns(name: (id: SkillId) => string): readonly SkillCell[][] {
+/**
+ * The skills sorted by their shown names, each with its specialties right below it, in three
+ * columns of as many skills as printed; the other skills close the last one. Specialties and other
+ * skills lengthen their own column only, so a skill never moves to another one.
+ */
+export function skillColumns(
+  name: (id: SkillId) => string,
+  specialties: (id: SkillId) => number = () => 0,
+  otherSkills = 0,
+): { columns: SkillCell[][]; rows: number } {
   const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
   const sorted = [...SKILLS].sort((a, b) => collator.compare(name(a.id), name(b.id)));
-  const columns: SkillCell[][] = [[], [], []];
-  let column = 0;
-  for (const skill of sorted) {
-    const cell: SkillCell = { kind: 'skill', skill };
-    if (rowsOf(columns[column] ?? []) + cellRows(cell) > COLUMN_ROWS) column++;
-    columns[column]?.push(cell);
+  const withSpecialties = (skill: Skill): SkillCell[] => [
+    { kind: 'skill', skill },
+    ...(isSpecialtySkill(skill)
+      ? Array.from({ length: specialties(skill.id) }, (_, index): SkillCell => ({
+          kind: 'specialty',
+          skill,
+          index,
+        }))
+      : []),
+  ];
+  let start = 0;
+  const columns = [...COLUMN_SIZES, sorted.length].map((size) => {
+    const skills = sorted.slice(start, start + size);
+    start += size;
+    return skills.flatMap(withSpecialties);
+  });
+  columns
+    .at(-1)
+    ?.push(
+      { kind: 'header' },
+      ...Array.from({ length: otherSkills }, (_, index): SkillCell => ({ kind: 'other', index })),
+    );
+  const rows = Math.max(...columns.map((column) => column.length));
+  for (const column of columns) {
+    while (column.length < rows) column.push({ kind: 'blank' });
   }
-  const last = SKILL_COLUMNS.at(-1) ?? [];
-  columns[2]?.push(...last.filter((cell) => cell.kind !== 'skill'));
-  const fits =
-    columns.flat().length === SKILL_COLUMNS.flat().length &&
-    columns.every((cells) => rowsOf(cells) === COLUMN_ROWS);
-  return fits ? columns : SKILL_COLUMNS;
+  return { columns, rows };
 }

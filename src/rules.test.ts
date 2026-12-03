@@ -9,6 +9,8 @@ import {
   isFormula,
   isSkillRef,
   isTrainingRef,
+  removeOtherSkill,
+  removeSpecialty,
   lethalityDamage,
   modifiedTarget,
   rollOutcome,
@@ -62,9 +64,10 @@ describe('Delta Green rules', () => {
         accounting: { value: 98, failed: true },
         unnatural: { value: 5, failed: true },
       },
-      otherSkills: data.otherSkills.map((skill, index) =>
-        index === 1 ? { name: 'Russian', value: 10, failed: true } : skill,
-      ),
+      otherSkills: [
+        { name: 'French', value: 20, failed: false },
+        { name: 'Russian', value: 10, failed: true },
+      ],
     };
 
     expect(checkedSkillNames(sheet, labels)).toEqual(['accounting', 'alertness', 'Russian']);
@@ -153,6 +156,73 @@ describe('weapon skills', () => {
     expect(isSkillRef('firearms')).toBe(true);
     expect(isSkillRef('other:3')).toBe(true);
     expect(isSkillRef('40%')).toBe(false);
+    expect(isSkillRef('craft:2')).toBe(true);
+    expect(isSkillRef('craft')).toBe(false);
+    expect(isSkillRef('firearms:2')).toBe(false);
+  });
+});
+
+describe('specialties', () => {
+  const withCrafts = () => {
+    const agent = createData('Agent');
+    agent.skills.craft = {
+      value: 0,
+      failed: false,
+      specialties: [
+        { specialty: 'Mechanic', value: 20, failed: false },
+        { specialty: 'Locksmith', value: 40, failed: false },
+      ],
+    };
+    return agent;
+  };
+
+  test('are offered and ticked like any skill', () => {
+    const agent = withCrafts();
+    const locksmith = skillChoices(agent, labels.skill).find((choice) => choice.id === 'craft:1');
+    expect(locksmith).toMatchObject({ label: 'craft (Locksmith)', value: 40 });
+    const failed = locksmith?.onFail?.(agent);
+    expect(failed?.skills.craft?.specialties?.map((entry) => entry.failed)).toEqual([false, true]);
+    expect(checkedSkillNames(failed ?? agent, labels)).toEqual(['craft (Locksmith)']);
+  });
+
+  test('improve with the other checked skills, in the order they are listed', () => {
+    const agent = withCrafts();
+    agent.skills.accounting = { value: 10, failed: true };
+    agent.skills.craft = {
+      value: 0,
+      failed: false,
+      specialties: [
+        { specialty: 'Mechanic', value: 20, failed: false },
+        { specialty: 'Locksmith', value: 40, failed: true },
+      ],
+    };
+    expect(checkedSkillNames(agent, labels)).toEqual(['accounting', 'craft (Locksmith)']);
+    const improved = applyImprovement(agent, [1, 4]);
+    expect(improved.skills.accounting?.value).toBe(11);
+    expect(improved.skills.craft?.specialties?.map((entry) => [entry.value, entry.failed])).toEqual(
+      [
+        [20, false],
+        [44, false],
+      ],
+    );
+  });
+
+  test('removing one moves weapons and training that used a later one', () => {
+    const agent = withCrafts();
+    agent.weapons[0] = { ...agent.weapons[0], skill: 'craft:0' };
+    agent.weapons[1] = { ...agent.weapons[1], skill: 'craft:1' };
+    agent.specialTraining[0] = { name: 'Lockpicking', skillOrStat: 'craft:1' };
+    const removed = removeSpecialty(agent, 'craft', 0);
+    expect(removed.skills.craft?.specialties?.map((entry) => entry.specialty)).toEqual([
+      'Locksmith',
+    ]);
+    expect(removed.weapons.slice(0, 2).map((weapon) => weapon.skill)).toEqual(['', 'craft:0']);
+    expect(removed.specialTraining[0]?.skillOrStat).toBe('craft:0');
+  });
+
+  test('the last one stays', () => {
+    const agent = createData('Agent');
+    expect(removeSpecialty(agent, 'art', 0).skills.art?.specialties).toHaveLength(1);
   });
 });
 
@@ -170,5 +240,26 @@ describe('special training', () => {
     expect(isTrainingRef('stat:POW')).toBe(true);
     expect(isTrainingRef('stat:LUCK')).toBe(false);
     expect(isTrainingRef('Firearms')).toBe(false);
+  });
+});
+
+describe('other skills', () => {
+  test('removing one moves weapons and training that used a later one', () => {
+    const agent = createData('Agent');
+    agent.otherSkills = [
+      { name: 'Russian', value: 40, failed: false },
+      { name: 'Lockpicking', value: 30, failed: false },
+    ];
+    agent.weapons[0] = { ...agent.weapons[0], skill: 'other:0' };
+    agent.specialTraining[0] = { name: 'Burglary', skillOrStat: 'other:1' };
+    const removed = removeOtherSkill(agent, 0);
+    expect(removed.otherSkills.map((skill) => skill.name)).toEqual(['Lockpicking']);
+    expect(removed.weapons[0]?.skill).toBe('');
+    expect(removed.specialTraining[0]?.skillOrStat).toBe('other:0');
+  });
+
+  test('the last one stays', () => {
+    const agent = createData('Agent');
+    expect(removeOtherSkill(agent, 0).otherSkills).toHaveLength(1);
   });
 });

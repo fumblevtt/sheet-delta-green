@@ -155,7 +155,6 @@
 .dg-caption,
 .dg-table th,
 .dg-side span,
-.dg-skill__header,
 .dg-test {
   max-width: 100%;
   overflow: hidden;
@@ -390,6 +389,7 @@
 .dg-skills {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The row count comes from the layout: more as specialties are added. */
   grid-template-rows: repeat(18, minmax(28px, 1fr));
 }
 
@@ -437,10 +437,48 @@
   border-left: var(--dg-line);
 }
 
-.dg-skill__header {
-  grid-column: 1 / -1;
-  align-self: center;
-  padding-left: 22px;
+.dg-skill__category {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  min-width: 0;
+}
+
+.dg-skill__category-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The add button fills the rating cell like the inputs beside it, its + set like their numbers. */
+.dg-specialty-add {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dg-green);
+  cursor: pointer;
+}
+
+.dg-specialty-add:hover {
+  background: color-mix(in srgb, var(--dg-green) 12%, transparent);
+}
+
+.dg-specialty-action {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dg-specialty-action:hover {
+  color: var(--dg-green);
 }
 
 .dg-test,
