@@ -7,6 +7,11 @@ the self-hosted virtual tabletop. It follows the layout of the agent documentati
 > This is an unofficial, noncommercial fan creation. It is not published, approved or endorsed by
 > Arc Dream Publishing or the Delta Green Partnership. See [Legal](#legal).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-dark.webp">
+  <img src="docs/preview-light.webp" alt="The Delta Green agent sheet in FumbleVTT">
+</picture>
+
 ## Features
 
 - The complete agent sheet: statistics, derived attributes, skills, bonds, motivations, weapons,
@@ -59,7 +64,7 @@ Requires [Bun](https://bun.sh) and a local checkout of FumbleVTT for the SDK.
 
 ```sh
 bun install
-(cd ../fumblevtt/packages/sdk && bun link)
+(cd ../fumble/packages/sdk && bun link)
 bun link @fumblevtt/sdk
 bun run dev        # rebuilds dist/ on save
 ```
