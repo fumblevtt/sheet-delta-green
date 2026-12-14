@@ -1,5 +1,10 @@
 # Delta Green sheet for FumbleVTT
 
+> [!NOTE]
+> This project was developed with AI coding assistants under human direction. Every change was
+> reviewed and tested by the maintainer before release. It still comes without warranty; see
+> [License](#license).
+
 A [Delta Green](https://www.delta-green.com) agent sheet for [FumbleVTT](https://github.com/fumblevtt/fumble),
 the self-hosted virtual tabletop. It follows the layout of the agent documentation sheet (DD Form 315) and rolls stats, skills, weapons and sanity checks directly from the sheet into the room's chat.
 
