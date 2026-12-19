@@ -1,0 +1,5 @@
+# LF regardless of core.autocrlf, so bun fmt never causes line-ending-only diffs.
+* text=auto eol=lf
+
+*.webp binary
+*.woff2 binary
