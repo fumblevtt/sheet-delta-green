@@ -1,14 +1,8 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { ModalDialog, signed, useLocalize } from '@fumblevtt/sdk';
 import { useState } from 'react';
 
 import { MODIFIERS, modifiedTarget } from '../rules';
 import type { Test } from './fields';
-
-const showModal = (dialog: HTMLDialogElement | null) => {
-  if (dialog && !dialog.open) dialog.showModal();
-};
-
-const signed = (modifier: number) => (modifier > 0 ? `+${modifier}` : `−${-modifier}`);
 
 export function ModifierDialog({
   test,
@@ -25,8 +19,7 @@ export function ModifierDialog({
   const customValid = custom.trim() !== '' && Number.isFinite(customModifier);
 
   return (
-    <dialog
-      ref={showModal}
+    <ModalDialog
       className="dg-dialog"
       aria-labelledby="dg-dialog-title"
       onClose={onCancel}
@@ -77,6 +70,6 @@ export function ModifierDialog({
           {customValid && ` ${modifiedTarget(test.base, customModifier)}%`}
         </button>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }

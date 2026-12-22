@@ -1,7 +1,8 @@
-import { type ChatRollProps, type Roll, useLocalize } from '@fumblevtt/sdk';
+import { type ChatRollProps, type Roll, signed, useLocalize } from '@fumblevtt/sdk';
 import type { ReactNode } from 'react';
-import { type Static, type TSchema, Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
+import type { Static, TSchema } from '@sinclair/typebox';
+import * as Type from '@sinclair/typebox';
+import * as Value from '@sinclair/typebox/value';
 
 import { lethalityDamage, rollOutcome } from './rules';
 
@@ -25,7 +26,6 @@ function dataOf<T extends TSchema>(schema: T, roll: Roll): Static<T> | null {
   return Value.Check(schema, data) ? data : null;
 }
 
-const formatModifier = (modifier: number) => (modifier > 0 ? `+${modifier}%` : `−${-modifier}%`);
 const d100 = (total: number) => String(total).padStart(2, '0');
 
 function Stamp({ kind, children }: { kind: string; children: string }) {
@@ -87,7 +87,7 @@ function RollBody({ roll, children }: { roll: Roll; children: ReactNode }) {
         <PercentileResult
           roll={roll}
           target={test.target}
-          note={test.modifier ? `${test.base}% ${formatModifier(test.modifier)}` : undefined}
+          note={test.modifier ? `${test.base}% ${signed(test.modifier)}%` : undefined}
         />
         <Stamp kind={outcome}>{t(`outcome.${outcome}`)}</Stamp>
       </>

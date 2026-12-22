@@ -1,5 +1,7 @@
-import { Type, type Static, type TSchema } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
+import { isRecord } from '@fumblevtt/sdk';
+import type { Static, TSchema } from '@sinclair/typebox';
+import * as Type from '@sinclair/typebox';
+import * as Value from '@sinclair/typebox/value';
 
 import { isSkillRef, isTrainingRef, startingPoints } from './rules';
 import {
@@ -106,9 +108,6 @@ export type DeltaGreenSheetData = Static<typeof DeltaGreenSchema>;
 export type StatKey = keyof DeltaGreenSheetData['stats'];
 export type SkillEntry = Static<typeof SkillSchema>;
 export type SpecialtyEntry = Static<typeof SpecialtySchema>;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 function castSkills(raw: unknown): Record<string, SkillEntry> {
   const source = isRecord(raw) ? raw : {};

@@ -1,4 +1,4 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { NumberInput, patchAt, TextInput, useLocalize } from '@fumblevtt/sdk';
 
 import {
   checkedSkillNames,
@@ -21,11 +21,9 @@ import {
 } from '../../skills';
 import {
   CheckBox,
-  NumberInput,
   RollButton,
   SideLabel,
   TestButton,
-  TextInput,
   type SectionProps,
   type StartTest,
 } from '../fields';
@@ -92,9 +90,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
   const setSpecialty = (skill: SpecialtySkill, index: number, patch: Partial<SpecialtyEntry>) =>
     onChange((sheet) => {
       const entry = sheet.skills[skill.id] ?? { value: skill.base, failed: false };
-      const specialties = (entry.specialties ?? []).map((specialty, at) =>
-        at === index ? { ...specialty, ...patch } : specialty,
-      );
+      const specialties = patchAt(entry.specialties ?? [], index, patch);
       return { ...sheet, skills: { ...sheet.skills, [skill.id]: { ...entry, specialties } } };
     });
   const addSpecialty = (skill: SpecialtySkill) =>
@@ -107,12 +103,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
       return { ...sheet, skills: { ...sheet.skills, [skill.id]: { ...entry, specialties } } };
     });
   const setOther = (index: number, patch: Partial<OtherSkill>) =>
-    onChange((sheet) => ({
-      ...sheet,
-      otherSkills: sheet.otherSkills.map((skill, at) =>
-        at === index ? { ...skill, ...patch } : skill,
-      ),
-    }));
+    onChange((sheet) => ({ ...sheet, otherSkills: patchAt(sheet.otherSkills, index, patch) }));
 
   /** A skill like Craft: no rating of its own, only its specialties below it. */
   const categoryCell = (skill: SpecialtySkill) => {
@@ -166,6 +157,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
         </span>
         <span className="dg-skill__value">
           <NumberInput
+            max={999}
             value={entry.value}
             onChange={(value) => setSkill(skill, { value })}
             disabled={readOnly}
@@ -222,6 +214,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
         </span>
         <span className="dg-skill__value">
           <NumberInput
+            max={999}
             value={extra.value}
             onChange={(value) => setSpecialty(skill, index, { value })}
             disabled={readOnly}
@@ -272,6 +265,7 @@ export function SkillSets({ data, onChange, readOnly, startTest, onImprove }: Pr
         </span>
         <span className="dg-skill__value">
           <NumberInput
+            max={999}
             value={skill.value}
             onChange={(value) => setOther(index, { value })}
             disabled={readOnly}

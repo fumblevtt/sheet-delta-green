@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { Value } from '@sinclair/typebox/value';
+import * as Value from '@sinclair/typebox/value';
 
 import { createData, DeltaGreenSchema, getName, parse } from './schema';
 import { isSpecialtySkill, skillColumns, SKILLS } from './skills';

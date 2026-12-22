@@ -1,17 +1,8 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { NumberInput, TextArea, TextInput, useLocalize } from '@fumblevtt/sdk';
 
 import { followStats, getDerivedMaximums, STATS, statTarget } from '../../rules';
 import type { StatKey } from '../../schema';
-import {
-  Field,
-  NumberInput,
-  SideLabel,
-  TestButton,
-  TextArea,
-  TextInput,
-  type SectionProps,
-  type StartTest,
-} from '../fields';
+import { Field, SideLabel, TestButton, type SectionProps, type StartTest } from '../fields';
 
 const POINTS = ['hp', 'wp', 'san'] as const;
 
@@ -85,6 +76,7 @@ export function StatisticalData({
                   </th>
                   <td>
                     <NumberInput
+                      max={999}
                       value={stat.score}
                       onChange={(score) => setStat(key, { score })}
                       disabled={readOnly}

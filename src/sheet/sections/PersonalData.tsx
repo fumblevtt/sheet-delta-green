@@ -1,7 +1,7 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { TextInput, useLocalize } from '@fumblevtt/sdk';
 
 import type { DeltaGreenSheetData } from '../../schema';
-import { CheckBox, Field, SideLabel, TextInput, type SectionProps } from '../fields';
+import { CheckBox, Field, SideLabel, type SectionProps } from '../fields';
 
 type Personal = DeltaGreenSheetData['personal'];
 type Sex = Personal['sex'];

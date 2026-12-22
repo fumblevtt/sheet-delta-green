@@ -1,15 +1,7 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { patchAt, TextArea, TextInput, useLocalize } from '@fumblevtt/sdk';
 
 import { type SkillChoice, skillChoices, statChoices } from '../../rules';
-import {
-  Field,
-  SideLabel,
-  TestButton,
-  TextArea,
-  TextInput,
-  type SectionProps,
-  type StartTest,
-} from '../fields';
+import { Field, SideLabel, TestButton, type SectionProps, type StartTest } from '../fields';
 import { useSkillLabels } from '../useSkillLabels';
 
 type Training = SectionProps['data']['specialTraining'][number];
@@ -41,9 +33,7 @@ export function Remarks({
   const setTraining = (index: number, patch: Partial<Training>) =>
     onChange((sheet) => ({
       ...sheet,
-      specialTraining: sheet.specialTraining.map((entry, at) =>
-        at === index ? { ...entry, ...patch } : entry,
-      ),
+      specialTraining: patchAt(sheet.specialTraining, index, patch),
     }));
 
   return (

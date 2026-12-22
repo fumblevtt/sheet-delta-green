@@ -1,6 +1,6 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { TextArea, useLocalize } from '@fumblevtt/sdk';
 
-import { CheckBox, Field, SideLabel, TextArea, type SectionProps } from '../fields';
+import { CheckBox, Field, SideLabel, type SectionProps } from '../fields';
 
 export function Injuries({ data, onChange, readOnly }: SectionProps) {
   const t = useLocalize();

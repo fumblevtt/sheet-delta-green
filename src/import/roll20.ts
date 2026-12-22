@@ -1,3 +1,5 @@
+import { clamp, isRecord } from '@fumblevtt/sdk';
+
 import { STATS } from '../rules';
 import { type DeltaGreenSheetData, parse, type StatKey } from '../schema';
 import { isSpecialtySkill, MAX_OTHER_SKILLS, SKILLS } from '../skills';
@@ -6,9 +8,6 @@ import { isSpecialtySkill, MAX_OTHER_SKILLS, SKILLS } from '../skills';
 
 type Attribute = { current: unknown; max: unknown };
 type Row = (field: string) => Attribute | undefined;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Only Delta Green sheets have these, so other systems' exports are refused.
 const MARKERS = ['sanity_points', 'breaking_point', 'unnatural'];
@@ -33,7 +32,7 @@ const rating = (attribute: Attribute | undefined, field: keyof Attribute = 'curr
   const value = attribute?.[field];
   const parsed = typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN;
   return Number.isFinite(parsed) && text(attribute, field) !== ''
-    ? Math.min(999, Math.max(0, Math.round(parsed)))
+    ? clamp(Math.round(parsed), 0, 999)
     : undefined;
 };
 

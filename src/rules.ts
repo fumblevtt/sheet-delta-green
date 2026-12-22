@@ -1,3 +1,5 @@
+import { clamp, patchAt } from '@fumblevtt/sdk';
+
 import type { DeltaGreenSheetData, StatKey } from './schema';
 import { SKILLS, SPECIALTY_SKILL_IDS, type SkillId } from './skills';
 
@@ -21,8 +23,7 @@ export const STATS = [
 export const statTarget = (score: number) => score * 5;
 
 /** Percentile targets never go above 99, so 100 always fails. */
-export const modifiedTarget = (base: number, modifier: number) =>
-  Math.min(99, Math.max(0, base + modifier));
+export const modifiedTarget = (base: number, modifier: number) => clamp(base + modifier, 0, 99);
 
 export function startingPoints(stats: DeltaGreenSheetData['stats']) {
   const pow = stats.POW.score;
@@ -78,9 +79,7 @@ export function checkSpecialty(
 ): DeltaGreenSheetData {
   const skill = data.skills[id];
   if (!skill?.specialties?.[index]) return data;
-  const specialties = skill.specialties.map((entry, at) =>
-    at === index ? { ...entry, failed: true } : entry,
-  );
+  const specialties = patchAt(skill.specialties, index, { failed: true });
   return { ...data, skills: { ...data.skills, [id]: { ...skill, specialties } } };
 }
 
@@ -131,12 +130,7 @@ export function removeOtherSkill(data: DeltaGreenSheetData, index: number): Delt
 }
 
 export function checkOtherSkill(data: DeltaGreenSheetData, index: number): DeltaGreenSheetData {
-  return {
-    ...data,
-    otherSkills: data.otherSkills.map((skill, at) =>
-      at === index ? { ...skill, failed: true } : skill,
-    ),
-  };
+  return { ...data, otherSkills: patchAt(data.otherSkills, index, { failed: true }) };
 }
 
 export type SkillLabels = {

@@ -517,7 +517,7 @@
   text-decoration: none;
 }
 
-.dg-dice {
+.dg-roll svg {
   width: 1.15em;
   height: 1.15em;
 }
@@ -642,15 +642,6 @@ label.dg-note {
   line-height: 1.2;
   text-align: center;
   text-transform: uppercase;
-}
-
-.dg-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .dg-dialog {

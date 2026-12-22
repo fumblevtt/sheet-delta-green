@@ -1,14 +1,6 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { NumberInput, patchAt, TextArea, TextInput, useLocalize } from '@fumblevtt/sdk';
 
-import {
-  CheckBox,
-  Field,
-  NumberInput,
-  SideLabel,
-  TextArea,
-  TextInput,
-  type SectionProps,
-} from '../fields';
+import { CheckBox, Field, SideLabel, type SectionProps } from '../fields';
 
 type Bond = SectionProps['data']['bonds'][number];
 type Incident = 'violence' | 'helplessness';
@@ -16,10 +8,7 @@ type Incident = 'violence' | 'helplessness';
 export function PsychologicalData({ data, onChange, readOnly }: SectionProps) {
   const t = useLocalize();
   const setBond = (index: number, patch: Partial<Bond>) =>
-    onChange((sheet) => ({
-      ...sheet,
-      bonds: sheet.bonds.map((bond, at) => (at === index ? { ...bond, ...patch } : bond)),
-    }));
+    onChange((sheet) => ({ ...sheet, bonds: patchAt(sheet.bonds, index, patch) }));
   const setIncident = (kind: Incident, index: number, checked: boolean) =>
     onChange((sheet) => ({
       ...sheet,

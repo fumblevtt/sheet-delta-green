@@ -1,4 +1,4 @@
-import { useLocalize } from '@fumblevtt/sdk';
+import { patchAt, TextArea, TextInput, useLocalize } from '@fumblevtt/sdk';
 import type { ReactNode } from 'react';
 
 import { isFormula, skillChoices } from '../../rules';
@@ -7,8 +7,6 @@ import {
   RollButton,
   SideLabel,
   TestButton,
-  TextArea,
-  TextInput,
   type SectionProps,
   type WeaponRolls,
 } from '../fields';
@@ -43,9 +41,7 @@ export function Equipment({
   const setWeapon = (index: number, key: keyof Weapon, value: string) =>
     onChange((sheet) => ({
       ...sheet,
-      weapons: sheet.weapons.map((weapon, at) =>
-        at === index ? { ...weapon, [key]: value } : weapon,
-      ),
+      weapons: patchAt(sheet.weapons, index, { [key]: value }),
     }));
 
   return (
